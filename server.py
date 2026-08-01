@@ -65,7 +65,6 @@ def register_license():
     conn = sqlite3.connect(DB_PATH)
     c = conn.cursor()
     
-    # التحقق من عدم وجود الكود مكرراً
     c.execute("SELECT code FROM licenses WHERE code = ?", (code,))
     if c.fetchone():
         conn.close()

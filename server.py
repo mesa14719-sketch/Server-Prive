@@ -93,7 +93,7 @@ def verify_license():
     token = data.get('token')
     
     if not code or not telegram_id or not token:
-        return jsonify({"error": "Missing code, telegram_id, or token"}), 400
+        return jsonify({"error": "Missing"}), 400
     
     conn = sqlite3.connect(DB_PATH)
     c = conn.cursor()
@@ -102,18 +102,18 @@ def verify_license():
     conn.close()
     
     if not row:
-        return jsonify({"error": "Invalid license code"}), 403
+        return jsonify({"error": "Invalid"}), 403
     
     expiry_str, signature, status, db_telegram_id, db_token = row
     
     if status != 'active':
-        return jsonify({"error": "License is deactivated"}), 403
+        return jsonify({"error": "Deactivated"}), 403
     
     if db_telegram_id != str(telegram_id) or db_token != str(token):
-        return jsonify({"error": "Invalid telegram_id or token"}), 403
+        return jsonify({"error": "Invalid"}), 403
     
     if is_expired(expiry_str):
-        return jsonify({"error": "License expired"}), 403
+        return jsonify({"error": "Expired"}), 403
     
     return jsonify({
         "status": "valid",
@@ -149,18 +149,18 @@ def revoke_license():
     code = data.get('code')
     
     if not code:
-        return jsonify({"error": "Missing code"}), 400
+        return jsonify({"error": "Missing"}), 400
     
     conn = sqlite3.connect(DB_PATH)
     c = conn.cursor()
     c.execute("UPDATE licenses SET status = 'revoked' WHERE code = ?", (code,))
     if c.rowcount == 0:
         conn.close()
-        return jsonify({"error": "License not found"}), 404
+        return jsonify({"error": "Not found"}), 404
     conn.commit()
     conn.close()
     
-    return jsonify({"message": "License revoked successfully"})
+    return jsonify({"message": "Revoked"})
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=5000, debug=True)

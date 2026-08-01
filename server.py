@@ -51,7 +51,6 @@ def home():
 
 @app.route('/register_license', methods=['POST'])
 def register_license():
-    """تسجيل ترخيص جديد مع توكن وإيدي"""
     data = request.json
     code = data.get('code')
     expiry = data.get('expiry')
@@ -60,7 +59,7 @@ def register_license():
     token = data.get('token')
     
     if not code or not expiry or not signature or not telegram_id or not token:
-        return jsonify({"error": "Missing fields: code, expiry, signature, telegram_id, token"}), 400
+        return jsonify({"error": "Missing fields"}), 400
     
     conn = sqlite3.connect(DB_PATH)
     c = conn.cursor()
@@ -88,7 +87,6 @@ def register_license():
 
 @app.route('/verify_license', methods=['POST'])
 def verify_license():
-    """التحقق من صحة الترخيص (مع تحقق التوكن والإيدي)"""
     data = request.json
     code = data.get('code')
     telegram_id = data.get('telegram_id')
@@ -111,7 +109,6 @@ def verify_license():
     if status != 'active':
         return jsonify({"error": "License is deactivated"}), 403
     
-    # التحقق من التوكن والإيدي
     if db_telegram_id != str(telegram_id) or db_token != str(token):
         return jsonify({"error": "Invalid telegram_id or token"}), 403
     
@@ -127,7 +124,6 @@ def verify_license():
 
 @app.route('/list_licenses', methods=['GET'])
 def list_licenses():
-    """عرض جميع التراخيص (للمطور فقط)"""
     conn = sqlite3.connect(DB_PATH)
     c = conn.cursor()
     c.execute("SELECT code, expiry, status, telegram_id, token, created_at, activated_at FROM licenses")
@@ -149,7 +145,6 @@ def list_licenses():
 
 @app.route('/revoke_license', methods=['POST'])
 def revoke_license():
-    """إلغاء ترخيص (للمطور فقط)"""
     data = request.json
     code = data.get('code')
     
